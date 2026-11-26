@@ -12,12 +12,15 @@ $script:_builtinFunctions = @((Get-ChildItem Function:).Name)
 }
 
 # --- GNU coreutils (uutils, installed via winget) ---
-# winget links each utility (rm.exe, mv.exe, mkdir.exe, ...) into WinGet\Links.
+# winget puts each utility (rm.exe, mv.exe, mkdir.exe, ...) either in WinGet\Links
+# (symlinks, needs Developer Mode) or in the package folder on PATH — so locate
+# the folder holding coreutils.exe rather than assuming one.
 # Drop the PowerShell aliases/functions that shadow them so rm -rf, mkdir -p,
 # tee -a, sort -u etc. behave like Linux. echo/pwd/sleep/cd stay PowerShell;
 # ls/cat stay eza/bat (below).
-$script:_uutils    = "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
-$script:_hasUutils = Test-Path "$script:_uutils\sort.exe"
+$script:_coreutils = Get-Command coreutils -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+$script:_uutils    = if ($script:_coreutils) { Split-Path $script:_coreutils.Source } else { '' }
+$script:_hasUutils = $script:_uutils -and (Test-Path "$script:_uutils\sort.exe")
 if ($script:_hasUutils) {
   'rmdir','tee','sort' | ForEach-Object {
     if (Test-Path "Alias:$_") { Remove-Item "Alias:$_" -Force }
@@ -25,6 +28,12 @@ if ($script:_hasUutils) {
   if (Test-Path Function:mkdir) { Remove-Item Function:mkdir }
   # System32\sort.exe precedes WinGet\Links on PATH; point at GNU sort explicitly.
   Set-Alias sort "$script:_uutils\sort.exe"
+}
+
+# --- GNU diff (Git for Windows' usr\bin, appended to PATH in env.ps1) ---
+# PowerShell aliases diff -> Compare-Object; drop it so diff -u works.
+if ((Test-Path Alias:diff) -and (Get-Command diff.exe -ErrorAction SilentlyContinue)) {
+  Remove-Item Alias:diff -Force
 }
 
 # (EDITOR/VISUAL are set in env.ps1, which the profile sources before this file.)

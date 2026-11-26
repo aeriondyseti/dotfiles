@@ -20,6 +20,14 @@ $env:PYTHONUNBUFFERED         = '1'
 # Hugging Face — faster downloads
 $env:HF_HUB_ENABLE_HF_TRANSFER = '1'
 
+# Unix tools fallback — Git for Windows' MSYS2 tools (sed, awk, diff, less, ...)
+# for anything uutils coreutils doesn't provide. Appended LAST so uutils
+# (WinGet\Links), System32 (find, sort, WSL's bash) and everything else win.
+$_gitUsrBin = "$env:ProgramFiles\Git\usr\bin"
+if ((Test-Path $_gitUsrBin) -and ($env:PATH -split ';') -notcontains $_gitUsrBin) {
+  $env:PATH = "$env:PATH;$_gitUsrBin"
+}
+
 # Gemini CLI
 $env:GEMINI_TOOL_PRESET   = 'text'
 $env:GEMINI_ENABLED_TOOLS = 'image-gen,image-edit,image-analyze'
