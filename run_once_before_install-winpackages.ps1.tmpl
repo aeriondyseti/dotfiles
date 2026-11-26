@@ -5,6 +5,7 @@
 $ErrorActionPreference = 'Stop'
 
 $pkgs = @(
+  'Microsoft.PowerShell',    # pwsh 7 — the profile in ~/.config/powershell targets it
   'eza-community.eza',        # ls
   'sharkdp.bat',             # cat
   'sharkdp.fd',              # find
@@ -36,11 +37,19 @@ foreach ($p in $pkgs) {
 # PSFzf is a PowerShell module (not on winget) — gives Ctrl+r/Ctrl+t/Alt+c.
 if (-not (Get-Module -ListAvailable PSFzf)) {
   Write-Host "Installing PSFzf module ..."
-  Install-Module PSFzf -Scope CurrentUser -Force -AcceptLicense
+  # PowerShell 5.1's PowerShellGet prompts to bootstrap NuGet, which fails when
+  # non-interactive — install the provider up front.
+  if (-not (Get-PackageProvider -ListAvailable NuGet -ErrorAction SilentlyContinue)) {
+    Install-PackageProvider NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force | Out-Null
+  }
+  Install-Module PSFzf -Scope CurrentUser -Force
 }
 
 # Refresh tldr's page cache so 'tldr <cmd>' works immediately.
-if (Get-Command tldr -ErrorAction SilentlyContinue) { tldr --update 2>$null }
+if (Get-Command tldr -ErrorAction SilentlyContinue) {
+  # tldr logs progress to stderr; under 5.1 + 'Stop' that would abort the script.
+  & { $ErrorActionPreference = 'Continue'; tldr --update 2>$null | Out-Null }
+}
 
 Write-Host "Done. Set a Nerd Font in your terminal for eza --icons / Oh My Posh glyphs."
 {{- end -}}
