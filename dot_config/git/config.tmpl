@@ -37,10 +37,14 @@
 [credential "https://gist.github.com"]
 	helper = !/opt/homebrew/bin/gh auth git-credential
 {{- else if eq .profile "windows" }}
+# The empty helper resets the list, dropping Git for Windows' system-wide
+# Git Credential Manager (it pops a GUI dialog) so gh is the only helper.
 [credential "https://github.com"]
+	helper =
 	helper = !gh auth git-credential
 
 [credential "https://gist.github.com"]
+	helper =
 	helper = !gh auth git-credential
 {{- else }}
 [credential "https://github.com"]
