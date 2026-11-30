@@ -24,3 +24,14 @@ branch. Move `creset` and `ask-claude` into it, and delete the personal-only blo
   check `chezmoi status` now and then so live edits do not pile up again.
 - Uncommitted `dot_config/oh-my-posh/config.toml` change and an untracked `.serena/` folder
   (ignore or commit).
+
+## Install the Antigravity CLI (agy) on Windows and Ubuntu
+
+macOS gets `agy` from Homebrew (`brew install --cask antigravity-cli`) in
+`run_once_before_install-packages.sh.tmpl`. It replaced gemini-cli, whose npm install was removed on
+2026-11-30, so Ubuntu and Windows machines currently get no `agy` even though the `gm` / `gmc`
+aliases point at it.
+
+- Ubuntu: the cask is macOS-only. Find the supported Linux install (see
+  https://antigravity.google/product/antigravity-cli) and add it to the install script.
+- Windows: add it to `run_once_before_install-winpackages.ps1.tmpl` (winget or the vendor installer).
