@@ -12,6 +12,10 @@ scripts/
 .config/kde/
 {{ end }}
 
+{{ if ne .profile "work" }}
+.config/zsh/claude.zsh
+{{ end }}
+
 {{ if eq .profile "server" }}
 .config/oh-my-posh/
 .config/mise/

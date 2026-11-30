@@ -1,4 +1,7 @@
 # Aliases — managed by chezmoi
+{{- if eq .profile "work" }}
+alias ft='favor-tools'
+{{- end }}
 
 # General
 alias cls='clear'
@@ -132,6 +135,7 @@ alias kcom='cd ~/Development/kotlin-commons'
 alias gfs='cd ~/Development/geo-fence-service'
 alias eta='cd ~/Development/eta-service'
 alias rts='cd ~/Development/runner-tracking'
+alias work='cd ~/work-ops'
 {{- end }}
 {{- end }}
 
@@ -155,4 +159,8 @@ alias tadd='task add'
 alias tdone='task $(tp) done'
 alias tedit='task $(tp) edit'
 alias tstart='task $(tp) start'
+
+# Live sidebar — viddy-watched "next" report. -n 5 = refresh every 5s, -d = diff highlight.
+alias tsidebar='viddy -n 5 -d "task-sidebar +READY limit:20"'
+alias tsidebar-work='viddy -n 5 -d "task-sidebar project:work +READY limit:20"'
 {{- end }}

@@ -1,3 +1,18 @@
+{{ if eq .profile "work" -}}
+# Only in a real interactive terminal: ghost-complete execs a PTY proxy that can hang Claude Code /
+# agent shells (non-interactive, no TTY, CLAUDECODE=1).
+if [[ -o interactive && -t 0 && -z "$CLAUDECODE" ]]; then
+# >>> ghost-complete initialize >>>
+# !! Contents within this block are managed by 'ghost-complete install' !!
+if [[ -f '{{ .chezmoi.homeDir }}/.config/ghost-complete/shell/init.zsh' ]]; then
+  builtin source '{{ .chezmoi.homeDir }}/.config/ghost-complete/shell/init.zsh'
+else
+  echo "ghost-complete: init script missing: "'{{ .chezmoi.homeDir }}/.config/ghost-complete/shell/init.zsh' >&2
+  echo "ghost-complete: run 'ghost-complete install' to restore it" >&2
+fi
+# <<< ghost-complete initialize <<<
+fi
+{{ end -}}
 # ~/.zshrc: executed by zsh(1) for interactive shells.
 
 # ─────────────────────────────────────────
@@ -35,9 +50,21 @@ if [[ -z "$CLAUDECODE" ]]; then
   [ -f "$HOME/.config/zsh/init.zsh" ] && source "$HOME/.config/zsh/init.zsh"
   [ -f "$HOME/.config/zsh/aliases.zsh" ] && source "$HOME/.config/zsh/aliases.zsh"
   [ -f "$HOME/.config/zsh/functions.zsh" ] && source "$HOME/.config/zsh/functions.zsh"
+  [ -f "$HOME/.config/zsh/claude.zsh" ] && source "$HOME/.config/zsh/claude.zsh"
 fi
 
 # ─────────────────────────────────────────
 # Local overrides (not checked in to chezmoi)
 # ─────────────────────────────────────────
 [ -f "$HOME/.config/zsh/local.zsh" ] && source "$HOME/.config/zsh/local.zsh"
+{{- if eq .profile "work" }}
+# Only in a real interactive terminal: ghost-complete execs a PTY proxy that can hang Claude Code /
+# agent shells (non-interactive, no TTY, CLAUDECODE=1).
+if [[ -o interactive && -t 0 && -z "$CLAUDECODE" ]]; then
+# >>> ghost-complete shell integration >>>
+# !! Contents within this block are managed by 'ghost-complete install' !!
+source '{{ .chezmoi.homeDir }}/.config/ghost-complete/shell/ghost-complete.zsh'
+# <<< ghost-complete shell integration <<<
+fi
+export NODE_EXTRA_CA_CERTS=/Users/Shared/.prompt_security/.certs/mitmproxy-ca.pem
+{{- end }}

@@ -24,9 +24,9 @@ gui:
     defaultFgColor:
       - default
 git:
-  paging:
-    colorArg: always
-    pager: delta --dark --paging=never
+  pagers:
+    - colorArg: always
+      pager: delta --dark --paging=never
   parseEmoji: true
 os:
   editCommand: '{{ .editor }}'
@@ -36,9 +36,9 @@ customCommands:
     command: "git commit"
     context: "global"
     description: "commit"
-    subprocess: true
+    output: terminal
   - key: 'S'
     command: "git status"
     context: "global"
     description: "status"
-    subprocess: true
+    output: terminal

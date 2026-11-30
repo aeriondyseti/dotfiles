@@ -2,3 +2,6 @@
 # interactive, non-interactive, scripts). Keep MINIMAL — heavy
 # setup belongs in .zprofile (login) or .zshrc (interactive).
 # PATH and env vars are set by path.zsh and env.zsh.
+
+# Colima + Testcontainers: Ryuk must mount the socket path inside the VM, not the Mac-side Colima socket.
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
