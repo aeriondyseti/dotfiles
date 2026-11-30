@@ -219,13 +219,13 @@ $script:_claudeColor = 'orange'
 
 # --- Claude ---
 # c / cc are functions so '/color' lands AFTER your args. The '!'-variants add
-# --dangerously-skip-permissions (canonical daily form). cagents! opens the agent
-# view (`claude agents`) across every session on the machine, not just this dir.
+# --permission-mode bypassPermissions (canonical daily form). cagents! opens the
+# agent view (`claude agents`) across every session on the machine, not just this dir.
 function c   { claude @args /color $script:_claudeColor }
 function cc  { c --continue @args }
-function c!  { c --dangerously-skip-permissions @args }
-function cc! { cc --dangerously-skip-permissions @args }
-function cagents! { claude agents --dangerously-skip-permissions @args }
+function c!  { c --permission-mode bypassPermissions @args }
+function cc! { cc --permission-mode bypassPermissions @args }
+function cagents! { claude agents --permission-mode bypassPermissions @args }
 Set-Alias ca! cagents!
 
 # helper-prompt: the helper-agent system prompt with today's date stamped in
@@ -245,7 +245,7 @@ function chelp {
     Remove-Item -LiteralPath $prompt -ErrorAction SilentlyContinue
   }
 }
-function chelp! { chelp --dangerously-skip-permissions @args }
+function chelp! { chelp --permission-mode bypassPermissions @args }
 
 # ask: one-shot question, read-only tools, no TUI.
 function ask-claude {
