@@ -59,38 +59,4 @@ alias ask='ask-claude'
 
 alias cagents='CLAUDE_CONFIG_DIR=~/.claude-work \claude agents'
 
-_claude_pids() {
-    : "List pids of running Claude Code processes (sessions, agent views, daemon, workers)."
-    ps -axo pid=,command= | awk '$2 ~ /(^|\/)claude$/ || $2 ~ /\/claude\/versions\/[0-9.]+$/ {print $1}'
-}
-
-creset() {
-    : "Stop every Claude Code session, daemon and leftover worker in every profile. Conversations are kept."
-    local cfg id
-    local -a pids
-    for cfg in ~/.claude ~/.claude-work ~/.claude-personal ~/.claude-demo; do
-        [[ -d $cfg ]] || continue
-        for id in $(CLAUDE_CONFIG_DIR=$cfg \claude agents --json 2>/dev/null \
-                        | jq -r '.[] | select(.kind == "background") | .id' 2>/dev/null); do
-            echo "${cfg:t}: stopping $id"
-            CLAUDE_CONFIG_DIR=$cfg \claude stop "$id" >/dev/null 2>&1
-        done
-        echo "${cfg:t}: $(CLAUDE_CONFIG_DIR=$cfg \claude daemon stop --any 2>&1 | tail -1)"
-    done
-
-    # Detached workers and open sessions outlive `daemon stop`; end them directly.
-    sleep 1
-    pids=($(_claude_pids))
-    if (( ${#pids} )); then
-        echo "ending ${#pids} leftover process(es): ${pids[*]}"
-        kill "${pids[@]}" 2>/dev/null
-        sleep 2
-    fi
-
-    pids=($(_claude_pids))
-    if (( ${#pids} )); then
-        echo "still running: ${pids[*]} (kill -9 to force)" >&2
-        return 1
-    fi
-    echo "All Claude Code processes stopped."
-}
+# creset (stop everything, all profiles) lives in functions.zsh — shared with the personal profile.
