@@ -48,6 +48,11 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !gh auth git-credential
+
+# Hugging Face tokens stay in Git Credential Manager (the system helper);
+# pinning the provider skips GCM's auto-detection for huggingface.co.
+[credential "https://huggingface.co"]
+	provider = generic
 {{- else }}
 [credential "https://github.com"]
 	helper = !/usr/bin/env gh auth git-credential
@@ -76,3 +81,11 @@
 
 [diff]
 	colorMoved = default
+{{- if eq .profile "windows" }}
+
+# Windows: repos on other drives, WSL shares (\\wsl$) and checkouts made
+# elevated often have a different owner, and git then refuses them as
+# "dubious ownership". Trust every directory on this single-user machine.
+[safe]
+	directory = *
+{{- end }}

@@ -1,0 +1,4 @@
+# Global gitignore (git reads $XDG_CONFIG_HOME/git/ignore by default).
+
+# Claude Code's per-user project settings: never commit them.
+**/.claude/settings.local.json
