@@ -3,6 +3,7 @@ __ARCHIVE__/
 .claude/
 CLAUDE.md
 README.md
+IDEAS.md
 .vector-memory/
 .vscode/
 scripts/
