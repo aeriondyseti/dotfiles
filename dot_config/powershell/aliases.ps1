@@ -12,15 +12,16 @@ $script:_builtinFunctions = @((Get-ChildItem Function:).Name)
 }
 
 # --- GNU coreutils (uutils, installed via winget) ---
-# winget puts each utility (rm.exe, mv.exe, mkdir.exe, ...) either in WinGet\Links
-# (symlinks, needs Developer Mode) or in the package folder on PATH — so locate
-# the folder holding coreutils.exe rather than assuming one.
+# winget puts each utility (rm.exe, mv.exe, mkdir.exe, ...) either in the package
+# folder on PATH or as symlinks in WinGet\Links (needs Developer Mode). The
+# symlinks cover the utilities only, not coreutils.exe itself, so look for
+# coreutils.exe on PATH first and fall back to WinGet\Links.
 # Drop the PowerShell aliases/functions that shadow them so rm -rf, mkdir -p,
 # tee -a, sort -u etc. behave like Linux. echo/pwd/sleep/cd stay PowerShell;
 # ls/cat stay eza/bat (below).
 $script:_coreutils = Get-Command coreutils -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-$script:_uutils    = if ($script:_coreutils) { Split-Path $script:_coreutils.Source } else { '' }
-$script:_hasUutils = $script:_uutils -and (Test-Path "$script:_uutils\sort.exe")
+$script:_uutils    = if ($script:_coreutils) { Split-Path $script:_coreutils.Source } else { "$env:LOCALAPPDATA\Microsoft\WinGet\Links" }
+$script:_hasUutils = Test-Path "$script:_uutils\sort.exe"
 if ($script:_hasUutils) {
   'rmdir','tee','sort' | ForEach-Object {
     if (Test-Path "Alias:$_") { Remove-Item "Alias:$_" -Force }
