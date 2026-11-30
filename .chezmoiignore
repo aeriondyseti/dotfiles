@@ -9,11 +9,11 @@ IDEAS.md
 scripts/
 
 # Profile-specific ignores
-{{ if ne .profile "personal" }}
+{{ if ne .profile "ubuntu" }}
 .config/kde/
 {{ end }}
 
-{{ if ne .profile "work" }}
+{{ if ne .profile "macos" }}
 .config/zsh/claude.zsh
 {{ end }}
 
@@ -26,4 +26,27 @@ scripts/
 .config/btop/
 .config/lazygit/
 .local/bin/helper-prompt
+{{ end }}
+
+# ── windows profile ──
+# The Unix run_once scripts are gated in-content with {{ "{{ if ne .profile \"windows\" }}" }},
+# so they are not listed here ( .chezmoiignore does not reliably skip scripts ).
+{{ if ne .profile "windows" }}
+# Windows-only files — skip on every other profile
+.config/powershell/
+{{ end }}
+
+{{ if eq .profile "windows" }}
+# Unix shell config — skip on the windows profile
+# (oh-my-posh config IS deployed on windows — OMP runs natively)
+.zshrc
+.zprofile
+.config/zsh/
+.config/ghostty/
+.config/micro/
+.config/btop/
+.config/lazygit/
+.config/bat/
+.config/gh/
+.config/kde/
 {{ end }}

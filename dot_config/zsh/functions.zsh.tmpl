@@ -62,8 +62,14 @@ shedit() {
 }
 
 gbclean() {
-    : "Delete all local branches except master and env/* branches."
-    git branch | grep -v "master" | grep -v "env/.*" | xargs git branch -D
+    : "Delete all local branches except main, master, env/* and the current branch."
+    local branches
+    branches=$(git branch --format='%(refname:short)' \
+        | grep -vxE 'main|master|env/.*' \
+        | grep -vxF "$(git branch --show-current)")
+    if [[ -n "$branches" ]]; then
+        echo "$branches" | xargs git branch -D
+    fi
 }
 
 {{- if ne .profile "server" }}
@@ -74,7 +80,7 @@ gbclean() {
 
 # cd into ~/Development/<dir> with tab completion
 dev() {
-{{- if eq .profile "work" }}
+{{- if eq .profile "macos" }}
     builtin cd "$HOME/Development/$1"
 {{- else }}
     builtin cd "$HOME/Personal/Development/$1"
@@ -82,7 +88,7 @@ dev() {
 }
 _dev() {
     ((CURRENT == 2)) &&
-{{- if eq .profile "work" }}
+{{- if eq .profile "macos" }}
     _files -/ -W "$HOME/Development"
 {{- else }}
     _files -/ -W "$HOME/Personal/Development"
@@ -91,7 +97,7 @@ _dev() {
 # compdef is provided by oh-my-zsh's compinit; skipped under Claude Code
 (( ${+functions[compdef]} )) && compdef _dev dev
 
-{{- if eq .profile "work" }}
+{{- if eq .profile "macos" }}
 
 # cd into ~/Personal/Development/<dir> with tab completion
 pers() {
@@ -145,7 +151,7 @@ creset() {
     echo "All Claude Code processes stopped."
 }
 
-{{- if eq .profile "personal" }}
+{{- if eq .profile "ubuntu" }}
 
 # ─────────────────────────────────────────
 # Claude helpers
@@ -224,7 +230,7 @@ fkillport() {
             return 1
         fi
     fi
-{{- if eq .profile "work" }}
+{{- if eq .profile "macos" }}
     selection=$( $sudo_cmd lsof -iTCP -sTCP:LISTEN -P -n | fzf --header-lines=1 --prompt="Kill Port> " --preview 'echo {}' )
 
     if [[ -n "$selection" ]]; then

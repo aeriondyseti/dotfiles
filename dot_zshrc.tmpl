@@ -1,4 +1,4 @@
-{{ if eq .profile "work" -}}
+{{ if eq .profile "macos" -}}
 # Only in a real interactive terminal: ghost-complete execs a PTY proxy that can hang Claude Code /
 # agent shells (non-interactive, no TTY, CLAUDECODE=1).
 if [[ -o interactive && -t 0 && -z "$CLAUDECODE" ]]; then
@@ -57,7 +57,7 @@ fi
 # Local overrides (not checked in to chezmoi)
 # ─────────────────────────────────────────
 [ -f "$HOME/.config/zsh/local.zsh" ] && source "$HOME/.config/zsh/local.zsh"
-{{- if eq .profile "work" }}
+{{- if eq .profile "macos" }}
 # Only in a real interactive terminal: ghost-complete execs a PTY proxy that can hang Claude Code /
 # agent shells (non-interactive, no TTY, CLAUDECODE=1).
 if [[ -o interactive && -t 0 && -z "$CLAUDECODE" ]]; then
