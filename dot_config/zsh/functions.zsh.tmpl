@@ -253,28 +253,6 @@ fkillport() {
 alias fkp='fkillport'
 
 # ─────────────────────────────────────────
-# Taskwarrior
-# ─────────────────────────────────────────
-
-tp() {
-    : "Fuzzy-pick a pending Taskwarrior task; print its UUID."
-    task status:pending export 2>/dev/null \
-      | jq -r '.[] | "\(.id)\t\(.uuid)\t[\(.project // "-")]\t\(.description)"' \
-      | fzf --with-nth=1,3,4 --delimiter=$'\t' \
-            --preview 'printf "ID:   %s\nUUID: %s\n\n" {1} {2}; task {2} info' \
-      | awk '{print $2}'
-}
-
-tlist() {
-    : "Fuzzy-pick any Taskwarrior task (all statuses); print its UUID."
-    task export 2>/dev/null \
-      | jq -r '.[] | "\(.id)\t\(.uuid)\t[\(.project // "-")]\t\(.description)"' \
-      | fzf --with-nth=1,3,4 --delimiter=$'\t' \
-            --preview 'printf "ID:   %s\nUUID: %s\n\n" {1} {2}; task {2} info' \
-      | awk '{print $2}'
-}
-
-# ─────────────────────────────────────────
 # fa — fuzzy-find aliases and functions
 # ─────────────────────────────────────────
 

@@ -58,8 +58,6 @@ if [[ -o interactive ]]; then
   alias cdi='zi'
 fi
 
-# TODO: Replace 'watch' with 'viddy'
-
 # Shell quick edits
 alias editshrc='$EDITOR ~/.zshrc'
 alias editshaliases='$EDITOR ~/.config/zsh/aliases.zsh'
@@ -104,9 +102,9 @@ alias dcr='docker compose restart'
 alias dcb='docker compose build'
 alias dce='docker compose exec'
 
-# Gemini
-alias gm='gemini'
-alias gmc='gemini --continue'
+# Antigravity CLI (replaced gemini-cli)
+alias gm='agy'
+alias gmc='agy --continue'
 
 # lazydocker
 alias lzd='lazydocker'
@@ -151,16 +149,3 @@ fi
 {{- end }}
 {{- end }}
 
-{{- if ne .profile "server" }}
-
-# taskwarrior
-alias t='task'
-alias tadd='task add'
-alias tdone='task $(tp) done'
-alias tedit='task $(tp) edit'
-alias tstart='task $(tp) start'
-
-# Live sidebar — viddy-watched "next" report. -n 5 = refresh every 5s, -d = diff highlight.
-alias tsidebar='viddy -n 5 -d "task-sidebar +READY limit:20"'
-alias tsidebar-work='viddy -n 5 -d "task-sidebar project:work +READY limit:20"'
-{{- end }}

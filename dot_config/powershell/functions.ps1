@@ -257,6 +257,6 @@ Set-Alias ask ask-claude
 # claude-profiles launcher
 function cprofiles { npx -y '@aeriondyseti/claude-profiles' @args }
 
-# --- Gemini ---
-function gm  { gemini @args }
-function gmc { gemini --continue @args }
+# --- Antigravity CLI (replaced gemini-cli) ---
+function gm  { agy @args }
+function gmc { agy --continue @args }
