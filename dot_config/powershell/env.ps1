@@ -28,6 +28,3 @@ if ((Test-Path $_gitUsrBin) -and ($env:PATH -split ';') -notcontains $_gitUsrBin
   $env:PATH = "$env:PATH;$_gitUsrBin"
 }
 
-# Gemini CLI
-$env:GEMINI_TOOL_PRESET   = 'text'
-$env:GEMINI_ENABLED_TOOLS = 'image-gen,image-edit,image-analyze'

@@ -28,7 +28,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply aeriondyseti/dotfiles
 - **Runtimes:** [mise-en-place](https://mise.jdx.dev/) manages Python, Node.js, Bun, Kotlin, and .NET.
 - **Terminal:** [Ghostty](https://ghostty.org/) (Source of truth for colors).
 - **CLI Tools:** `bat`, `eza`, `fd`, `ripgrep`, `fzf`, `zoxide`, `delta`, `btop`, `lazygit`, `lazydocker`.
-- **AI Agents:** Pre-configured settings for `claude` and `gemini` CLI tools.
+- **AI Agents:** Pre-configured settings for `claude` and `agy` (Antigravity) CLI tools.
 
 ### Color Strategy: ANSI Palette via Ghostty
 
