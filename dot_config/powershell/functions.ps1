@@ -247,6 +247,22 @@ function chelp {
 }
 function chelp! { chelp --permission-mode bypassPermissions @args }
 
+# cowork: cd to ~/Cowork (and stay there) and start claude with the Cowork-style
+# system prompt (~/.config/claude/cowork-prompt.md, {{TODAY}} stamped in).
+function cowork {
+  Set-Location -LiteralPath "$HOME\Cowork" -ErrorAction Stop
+  $prompt = New-TemporaryFile
+  try {
+    (Get-Content -Raw -LiteralPath "$HOME\.config\claude\cowork-prompt.md") -replace
+      '\{\{TODAY\}\}', (Get-Date -Format 'dddd, MMMM dd, yyyy') |
+      Set-Content -LiteralPath $prompt -NoNewline -Encoding utf8
+    claude --system-prompt-file $prompt.FullName @args /color $script:_claudeColor
+  } finally {
+    Remove-Item -LiteralPath $prompt -ErrorAction SilentlyContinue
+  }
+}
+function cowork! { cowork --permission-mode bypassPermissions @args }
+
 # ask: one-shot question, read-only tools, no TUI.
 function ask-claude {
   if (-not $args) { Write-Error "Usage: ask '<question>'"; return }
@@ -260,3 +276,84 @@ function cprofiles { npx -y '@aeriondyseti/claude-profiles' @args }
 # --- Antigravity CLI (replaced gemini-cli) ---
 function gm  { agy @args }
 function gmc { agy --continue @args }
+
+# --- Sable ---
+# sable: Sable's installed host, from any folder. Tab completes the action.
+#   sable start    starts it in the tray, and waits until it listens. The tray menu has the pairing code.
+#   sable stop     asks it to close once her running turn finishes, never cutting it, and closes the tray app with it
+#   sable          (or sable status) says whether it's up
+# It only ever runs the installed copy, so the repo's code can't reach her data. How to update her or go back:
+# X:\Development\Sable\main\docs\reference\runbooks\the-installed-copy.md
+$script:_sablePort = 7593
+$script:_sableExe = Join-Path $env:LOCALAPPDATA 'Programs\Sable\Sable.exe'
+
+# csable: Claude Code as Sable's magpies run it: her own profile (settings, sign-in, sessions and background service
+# of its own), apart from yours. For signing it in, trusting folders, and testing or debugging what a magpie sees.
+# csable! adds bypassPermissions, as c! does. `csable agents` lists her magpies; `csable attach <id>` opens one.
+# From milestone 045, her host rewrites the profile's settings at every start, so change them in the repo, not here.
+$script:_sableProfile = Join-Path $env:LOCALAPPDATA 'Sable\magpies'
+function csable {
+  $null = New-Item -ItemType Directory -Force -Path $script:_sableProfile
+  $before = $env:CLAUDE_CONFIG_DIR
+  $env:CLAUDE_CONFIG_DIR = $script:_sableProfile
+  try {
+    # Subcommands (agents, attach, auth, daemon...) take no /color.
+    if ($args.Count -gt 0 -and $args[0] -match '^[a-z]') { claude @args }
+    else { claude @args /color cyan }
+  } finally {
+    $env:CLAUDE_CONFIG_DIR = $before
+  }
+}
+function csable! { csable --permission-mode bypassPermissions @args }
+function sable {
+  param([ValidateSet('start', 'stop', 'status')][string]$Action = 'status')
+  $port = $script:_sablePort
+  $exe = $script:_sableExe
+  $isUp = { [bool](Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) }
+  if ($Action -ne 'status' -and -not (Test-Path -LiteralPath $exe)) {
+    Write-Host "Sable isn't installed ($exe). Run the newest installer in X:\Development\Sable\installers." -ForegroundColor Red
+    return
+  }
+  switch ($Action) {
+    'status' {
+      if (& $isUp) { Write-Host "Sable's host is up on port $port." -ForegroundColor Green }
+      else { Write-Host "Sable's host is stopped." -ForegroundColor DarkGray }
+    }
+    'start' {
+      if (& $isUp) { Write-Host "Sable's host is already up on port $port." -ForegroundColor Yellow; return }
+      # A second tray app would only say that one is open.
+      if (Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($exe)) -ErrorAction SilentlyContinue | Where-Object Path -eq $exe) {
+        Write-Host "Her tray app is open, with the host stopped. Choose Start in its menu, by the clock." -ForegroundColor Yellow
+        return
+      }
+      Start-Process -FilePath $exe -ArgumentList '--start'
+      $timeout = 120
+      for ($s = 0; $s -lt $timeout; $s++) {
+        if (& $isUp) {
+          Write-Progress -Activity 'Starting Sable' -Completed
+          Write-Host "Sable's host is up on port $port (${s} s)." -ForegroundColor Green
+          return
+        }
+        Write-Progress -Activity 'Starting Sable' -Status "Waiting for port $port to listen: ${s} s of ${timeout} s"
+        Start-Sleep -Seconds 1
+      }
+      Write-Progress -Activity 'Starting Sable' -Completed
+      Write-Host "Port $port isn't listening after $timeout s. The tray icon's menu says why." -ForegroundColor Red
+    }
+    'stop' {
+      if (-not (& $isUp)) { Write-Host "Sable's host isn't running." -ForegroundColor DarkGray; return }
+      # It waits for her turn itself, however long that is. Ctrl+C here stops the waiting, not the stop.
+      $quit = Start-Process -FilePath $exe -ArgumentList '--quit' -PassThru
+      $null = $quit.Handle # without it, ExitCode stays empty
+      for ($s = 0; -not $quit.WaitForExit(1000); $s++) {
+        Write-Progress -Activity 'Stopping Sable' -Status "Waiting for her running turn to finish: ${s} s"
+      }
+      Write-Progress -Activity 'Stopping Sable' -Completed
+      switch ($quit.ExitCode) {
+        0 { Write-Host "Sable's host has stopped (${s} s)." -ForegroundColor Green }
+        3 { Write-Host "A host is still up that the tray app doesn't hold: one started elsewhere, or one still finishing her turn. Wait, then try again." -ForegroundColor Yellow }
+        default { Write-Host "The tray app answered $($quit.ExitCode), so she may still be up. Use Stop in its menu." -ForegroundColor Red }
+      }
+    }
+  }
+}

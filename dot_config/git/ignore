@@ -2,3 +2,6 @@
 
 # Claude Code's per-user project settings: never commit them.
 **/.claude/settings.local.json
+
+# playwright-cli saves page snapshots here, in whatever folder it runs from.
+.playwright-cli/
