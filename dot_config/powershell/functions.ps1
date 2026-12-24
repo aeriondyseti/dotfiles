@@ -273,9 +273,57 @@ Set-Alias ask ask-claude
 # claude-profiles launcher
 function cprofiles { npx -y '@aeriondyseti/claude-profiles' @args }
 
-# --- Antigravity CLI (replaced gemini-cli) ---
-function gm  { agy @args }
-function gmc { agy --continue @args }
+# creset: stop every Claude Code session, daemon and leftover worker, in your profile and Sable's magpies' (csable),
+# such as before `claude update`. Conversations are kept. It leaves the Claude desktop app alone. PowerShell port of
+# creset in functions.zsh. It also ends open sessions, including one you run it from.
+function _claudeProcs {
+  $exe = (Get-Command claude -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+  $versions = "$HOME\.local\share\claude\versions\"
+  $ignoreCase = [StringComparison]::OrdinalIgnoreCase
+  # By path, not name: the desktop app is also claude.exe. A prefix, because an update renames a running claude.exe
+  # to claude.exe.old.<number>.
+  Get-Process | Where-Object {
+    $_.Path -and ($_.Path.StartsWith($exe, $ignoreCase) -or $_.Path.StartsWith($versions, $ignoreCase))
+  }
+}
+function creset {
+  # A null config folder means the default profile, ~/.claude.
+  $claudeProfiles = @(@{ Name = 'claude'; Dir = $null })
+  if (Test-Path -LiteralPath $script:_sableProfile) { $claudeProfiles += @{ Name = 'csable'; Dir = $script:_sableProfile } }
+
+  $before = $env:CLAUDE_CONFIG_DIR
+  try {
+    foreach ($p in $claudeProfiles) {
+      $env:CLAUDE_CONFIG_DIR = $p.Dir
+      $json = claude agents --json
+      if ($LASTEXITCODE -eq 0) {
+        foreach ($s in @($json | ConvertFrom-Json | Where-Object kind -eq 'background')) {
+          Write-Host "$($p.Name): stopping $($s.id)"
+          $out = claude stop $s.id 2>&1
+          if ($LASTEXITCODE -ne 0) { Write-Host "$($p.Name): couldn't stop $($s.id): $out" -ForegroundColor Yellow }
+        }
+      } else {
+        Write-Host "$($p.Name): couldn't list the background sessions; stopping the daemon anyway." -ForegroundColor Yellow
+      }
+      Write-Host "$($p.Name): $(claude daemon stop --any 2>&1 | Select-Object -Last 1)"
+    }
+  } finally {
+    $env:CLAUDE_CONFIG_DIR = $before
+  }
+
+  # Detached workers and open sessions outlive `daemon stop`; end them directly.
+  Start-Sleep -Seconds 1
+  $left = @(_claudeProcs)
+  if ($left) {
+    Write-Host "Ending $($left.Count) leftover process(es): $($left.Id -join ', ')"
+    # One may exit by itself first, so an error here is safe to ignore: the check below catches a real failure.
+    $left | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+  }
+  $left = @(_claudeProcs)
+  if ($left) { Write-Error "Still running: $($left.Id -join ', ')"; return }
+  Write-Host 'All Claude Code processes stopped.' -ForegroundColor Green
+}
 
 # --- Sable ---
 # sable: Sable's installed host, from any folder. Tab completes the action.

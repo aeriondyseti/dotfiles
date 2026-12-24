@@ -187,7 +187,7 @@ The `run_once_` scripts should be idempotent and fast on re-run.
 | docker | | x | x |
 | lazydocker | | x | x |
 | claude | | x | x |
-| gemini | | x | x |
+| agy | | x | x |
 | nerd fonts | | x | x |
 
 Runtimes (python, node, bun, kotlin, dotnet) are installed via mise, not directly.
@@ -328,7 +328,6 @@ Note: `.bun/bin` is removed — mise manages bun.
 - bun: `b`, `br`, `bx`, `bi`, `ba`, `bad`
 - Claude: `c`, `cc`, `c!`, `cc!`
 - Docker: all `d*` and `dc*` aliases
-- gemini: `gm`, `gmc`
 - lazydocker: `lzd`
 - lazygit: `lg`
 - UV: `uvr`, `uvs`, `uva`, `uvad`, `uvp`

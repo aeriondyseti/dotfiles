@@ -42,6 +42,15 @@ fi
 if ! command -v agy &>/dev/null; then
     brew install --cask antigravity-cli
 fi
+{{ else -}}
+# Antigravity CLI (native binary)
+# The installer adds PATH lines to .zshrc and .zprofile, which chezmoi manages, and has no option to skip that. A
+# temporary HOME takes those edits instead; path.zsh already puts ~/.local/bin on PATH.
+if ! command -v agy &>/dev/null; then
+    agy_home="$(mktemp -d)"
+    curl -fsSL https://antigravity.google/cli/install.sh | HOME="$agy_home" bash -s -- --dir "$HOME/.local/bin"
+    rm -rf "$agy_home"
+fi
 {{ end -}}
 
 {{ else -}}
